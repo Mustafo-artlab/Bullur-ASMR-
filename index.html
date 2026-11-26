@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#07090f" />
+  <title>Billur ASMR 3D: Shisha va Tig‘</title>
+  <style>
+    :root {
+      --bg-dark: #07090f;
+      --panel: rgba(13, 18, 30, 0.78);
+      --panel-border: rgba(255, 255, 255, 0.14);
+      --text: #f4f7ff;
+      --muted: #9aa7c2;
+      --accent: #38bdf8;
+      --gold: #fbbf24;
+      --ruby: #f43f5e;
+      --emerald: #10b981;
+      --banner-h: 54px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, #11182b 0%, var(--bg-dark) 75%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      touch-action: none;
+    }
+
+    #game-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: calc(100% - var(--banner-h));
+      display: block;
+      z-index: 1;
+    }
+
+    #hud {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      left: 12px;
+      right: 12px;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .hud-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .pill {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--panel-border);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .pill.gold {
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+
+    .pill.rhythm {
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #7dd3fc;
+      animation: pulseGlow 1.1s infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      from { box-shadow: 0 0 10px rgba(56, 189, 248, 0.25); }
+      to { box-shadow: 0 0 22px rgba(251, 191, 36, 0.65); }
+    }
+
+    .icon-btn {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--panel-border);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.18);
+    }
+
+    #progress-wrap {
+      position: fixed;
+      top: calc(max(10px, env(safe-area-inset-top)) + 48px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(340px, 76vw);
+      z-index: 9;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    #stage-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #e2e8f0;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+      margin-bottom: 5px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    #bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #fbbf24);
+      transition: width 0.2s ease;
+    }
+
+    #quick-actions {
+      position: fixed;
+      bottom: calc(var(--banner-h) + 12px);
+      left: 12px;
+      right: 12px;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .qa-left, .qa-right {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .reward-btn {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(234, 88, 12, 0.28));
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      color: #fef08a;
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .reward-btn:active {
+      transform: scale(0.95);
+    }
+
+    #toast {
+      position: fixed;
+      top: 22%;
+      left: 50%;
+      transform: translate(-50%, -10px);
+      z-index: 25;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      white-space: nowrap;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      bottom: var(--banner-h);
+      z-index: 30;
+      background: rgba(4, 6, 12, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(520px, 100%);
+      max-height: 84vh;
+      overflow-y: auto;
+      background: #0f1524;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .close-x {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .section-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin: 14px 0 8px;
+      font-weight: 700;
+    }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 10px;
+    }
+
+    .item-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .item-card.equipped {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .item-name {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .item-desc {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .btn-action {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--accent);
+      color: #04101d;
+    }
+
+    .btn-action.gold {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #1c1202;
+    }
+
+    .btn-action.equipped {
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .zen-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .zen-chip {
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .zen-chip.active {
+      border-color: #c084fc;
+      background: rgba(192, 132, 252, 0.22);
+      color: #f3e8ff;
+    }
+
+    #ad-banner {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--banner-h);
+      z-index: 40;
+      background: #090d18;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .ad-badge {
+      background: rgba(251, 191, 36, 0.18);
+      color: #fcd34d;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 10px;
+      font-weight: 800;
+      margin-right: 8px;
+    }
+
+    #ad-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(3, 5, 10, 0.94);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    #ad-overlay.open {
+      display: flex;
+    }
+
+    .ad-box {
+      width: min(380px, 100%);
+      background: #111827;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 20px;
+      padding: 24px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <div id="hud">
+    <div class="hud-group">
+      <div class="pill gold">💎 <span id="coins-val">0</span></div>
+      <div class="pill" id="mode-pill">🎄 Bosqich <span id="stage-num">1</span>/10</div>
+      <div class="pill rhythm" id="rhythm-pill" style="display:none;">✨ OLTIN RITM 2x</div>
+    </div>
+    <div class="hud-group">
+      <button class="icon-btn" id="btn-shop">🗡️ Do‘kon</button>
+      <button class="icon-btn" id="btn-zen">🔮 Zen</button>
+      <button class="icon-btn active" id="btn-sound">🔊</button>
+    </div>
+  </div>
+
+  <div id="progress-wrap">
+    <div id="stage-label">1-Bosqich: Bayram Sharchalari</div>
+    <div class="bar-track">
+      <div id="bar-fill"></div>
+    </div>
+  </div>
+
+  <div id="quick-actions">
+    <div class="qa-left">
+      <button class="reward-btn" id="btn-reward-coins">🎁 +120 Olmos (Reklama)</button>
+    </div>
+    <div class="qa-right">
+      <button class="icon-btn" id="btn-next-item">⏭️ Keyingi</button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <div class="modal-backdrop" id="shop-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title">🗡️ Billur Tig‘lar va Sirtlar</h3>
+        <button class="close-x" data-close="shop-modal">✕</button>
+      </div>
+
+      <div class="section-label">Tig‘lar (5 xil)</div>
+      <div class="grid-cards" id="blades-grid"></div>
+
+      <div class="section-label">Kesish Sirtlari (4 xil)</div>
+      <div class="grid-cards" id="surfaces-grid"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="zen-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title">🔮 Zen ASMR Rejimi</h3>
+        <button class="close-x" data-close="zen-modal">✕</button>
+      </div>
+      <p style="font-size:13px; color:var(--muted); margin-top:0;">
+        Bosqich va taymersiz, xohlagan billur yoki Yangi yil sharchasini tanlab tinchlantiruvchi ovozlardan bahramand bo‘ling.
+      </p>
+      <div style="margin-bottom:14px;">
+        <button class="icon-btn active" id="zen-toggle-btn">Zen Rejim: O‘chiq</button>
+      </div>
+      <div class="zen-chips" id="zen-items-list"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="stage-modal">
+    <div class="modal-card" style="text-align:center;">
+      <h3 class="modal-title" id="stage-complete-title">🎉 Bosqich Yakunlandi!</h3>
+      <p id="stage-complete-sub" style="color:var(--muted); font-size:14px; margin:10px 0 18px;"></p>
+      <button class="btn-action gold" id="btn-next-stage" style="padding:12px; font-size:14px;">
+        Keyingi Bosqichga O‘tish →
+      </button>
+    </div>
+  </div>
+
+  <div id="ad-overlay">
+    <div class="ad-box">
+      <div style="font-size:11px; color:var(--gold); font-weight:800; margin-bottom:8px;">REKLAMA • AdBridge</div>
+      <div id="ad-title" style="font-size:18px; font-weight:800; margin-bottom:8px;">Homiy Videolari</div>
+      <p id="ad-desc" style="font-size:13px; color:var(--muted); margin-bottom:18px;">
+        Iltimos, kuting... mukofot tayyorlanmoqda.
+      </p>
+      <div id="ad-timer" style="font-size:22px; font-weight:900; color:var(--accent); margin-bottom:14px;">3s</div>
+      <button class="btn-action" id="ad-close-btn" disabled>Kutilmoqda...</button>
+    </div>
+  </div>
+
+  <div id="ad-banner">
+    <div><span class="ad-badge">AD</span><span>Billur ASMR 3D • Banner Slot</span></div>
+    <span style="color:#64748b; font-size:11px;">AdMob / WebView Ready</span>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.162.0/build/three.module.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    window.AdBridge = window.AdBridge || {
+      showBanner() {
+        const el = document.getElementById('ad-banner');
+        if (el) el.style.display = 'flex';
+      },
+      hideBanner() {
+        const el = document.getElementById('ad-banner');
+        if (el) el.style.display = 'none';
+      },
+      showInterstitial(onDone) {
+        if (window.AndroidBridge && typeof window.AndroidBridge.showInterstitial === 'function') {
+          window.AndroidBridge.showInterstitial();
+          if (onDone) onDone();
+          return;
+        }
+        openSimulatedAd('Qisqa Reklama Tanaffusi', 'Keyingi bosqich oldidan homiy blokini ko‘ryapsiz.', 2, onDone);
+      },
+      showRewarded(rewardLabel, onReward) {
+        if (window.AndroidBridge && typeof window.AndroidBridge.showRewarded === 'function') {
+          window.AndroidBridge.showRewarded(rewardLabel);
+          if (onReward) onReward();
+          return;
+        }
+        openSimulatedAd('Mukofotli Reklama', rewardLabel + ' olish uchun reklama yakunlanishini kuting.', 3, onReward);
+      }
+    };
+
+    function openSimulatedAd(title, desc, seconds, callback) {
+      const overlay = document.getElementById('ad-overlay');
+      const titleEl = document.getElementById('ad-title');
+      const descEl = document.getElementById('ad-desc');
+      const timerEl = document.getElementById('ad-timer');
+      const closeBtn = document.getElementById('ad-close-btn');
+
+      titleEl.textContent = title;
+      descEl.textContent = desc;
+      closeBtn.disabled = true;
+      closeBtn.textContent = 'Kutilmoqda...';
+      overlay.classList.add('open');
+
+      let left = seconds;
+      timerEl.textContent = left + 's';
+
+      const interval = setInterval(() => {
+        left--;
+        if (left > 0) {
+          timerEl.textContent = left + 's';
+        } else {
+          clearInterval(interval);
+          timerEl.textContent = 'Tayyor!';
+          closeBtn.disabled = false;
+          closeBtn.textContent = 'Davom etish ✓';
+          closeBtn.onclick = () => {
+            overlay.classList.remove('open');
+            if (typeof callback === 'function') callback();
+          };
+        }
+      }, 1000);
+    }
+
+    class GlassAsmrAudio {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.reverbNode = null;
+        this.enabled = true;
+        this.lastScrapeTime = 0;
+      }
+
+      init() {
+        if (this.ctx) {
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          return;
+        }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioCtx();
+
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = this.enabled ? 0.85 : 0.0;
+
+        const rate = this.ctx.sampleRate;
+        const length = Math.floor(rate * 0.45);
+        const impulse = this.ctx.createBuffer(2, length, rate);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = impulse.getChannelData(ch);
+          for (let i = 0; i < length; i++) {
+            const env = Math.pow(1 - i / length, 2.4);
+            data[i] = ((Math.random() * 2 - 1) * 0.65 + Math.sin(i * 0.03) * 0.15) * env;
+          }
+        }
+        this.reverbNode = this.ctx.createConvolver();
+        this.reverbNode.buffer = impulse;
+
+        const reverbMix = this.ctx.createGain();
+        reverbMix.gain.value = 0.28;
+
+        this.masterGain.connect(this.ctx.destination);
+        this.masterGain.connect(this.reverbNode);
+        this.reverbNode.connect(reverbMix);
+        reverbMix.connect(this.reverbNode.context.destination);
+      }
+
+      setEnabled(val) {
+        this.enabled = val;
+        if (this.masterGain && this.ctx) {
+          this.masterGain.gain.setTargetAtTime(val ? 0.85 : 0.0, this.ctx.currentTime, 0.03);
+        }
+      }
+
+      playScrape(speedNorm = 0.6, pan = 0) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        if (now - this.lastScrapeTime < 0.055) return;
+        this.lastScrapeTime = now;
+
+        const dur = 0.07;
+        const buf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * dur), this.ctx.sampleRate);
+        const out = buf.getChannelData(0);
+        for (let i = 0; i < out.length; i++) {
+          out[i] = (Math.random() * 2 - 1) * Math.sin((i / out.length) * Math.PI);
+        }
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 2600 + speedNorm * 2400 + (Math.random() - 0.5) * 300;
+        filter.Q.value = 6.5;
+
+        const gain = this.ctx.createGain();
+        gain.gain.value = Math.min(0.16, 0.04 + speedNorm * 0.1);
+
+        const panner = this.ctx.createStereoPanner();
+        panner.pan.value = Math.max(-0.85, Math.min(0.85, pan));
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(panner);
+        panner.connect(this.masterGain);
+
+        src.start(now);
+      }
+
+      playGlassShatter(baseFreq = 1280, isOrnament = true, pan = 0) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const panner = this.ctx.createStereoPanner();
+        panner.pan.value = Math.max(-0.8, Math.min(0.8, pan));
+        panner.connect(this.masterGain);
+
+        const ratios = isOrnament ? [1, 1.5, 2.02, 2.98] : [1, 1.33, 1.87];
+        ratios.forEach((r, idx) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+          const f = baseFreq * r * (0.97 + Math.random() * 0.06);
+          osc.frequency.setValueAtTime(f, now + idx * 0.014);
+          osc.frequency.exponentialRampToValueAtTime(f * 0.985, now + 0.55);
+
+          g.gain.setValueAtTime(0.0001, now + idx * 0.014);
+          g.gain.linearRampToValueAtTime(0.14 / (idx + 1), now + idx * 0.014 + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.52);
+
+          osc.connect(g);
+          g.connect(panner);
+          osc.start(now + idx * 0.014);
+          osc.stop(now + 0.55);
+        });
+
+        const burstDur = 0.14;
+        const bBuf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * burstDur), this.ctx.sampleRate);
+        const bData = bBuf.getChannelData(0);
+        for (let i = 0; i < bData.length; i++) {
+          const env = Math.pow(1 - i / bData.length, 1.8);
+          const micro = Math.random() > 0.84 ? (Math.random() * 2 - 1) * 2.2 : (Math.random() * 2 - 1) * 0.35;
+          bData[i] = micro * env;
+        }
+        const nSrc = this.ctx.createBufferSource();
+        nSrc.buffer = bBuf;
+
+        const hp = this.ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 3400;
+
+        const nGain = this.ctx.createGain();
+        nGain.gain.value = 0.28;
+
+        nSrc.connect(hp);
+        hp.connect(nGain);
+        nGain.connect(panner);
+        nSrc.start(now);
+
+        if (navigator.vibrate) {
+          navigator.vibrate(isOrnament ? 14 : 10);
+        }
+      }
+
+      playShardClink(pan = 0) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        const panner = this.ctx.createStereoPanner();
+        panner.pan.value = Math.max(-0.85, Math.min(0.85, pan));
+
+        const freq = 1850 + Math.random() * 1650;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.03, now + 0.12);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.065, now + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+
+        osc.connect(gain);
+        gain.connect(panner);
+        panner.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.14);
+      }
+
+      playObstacleClang() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(75, now + 0.22);
+
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.25);
+
+        if (navigator.vibrate) navigator.vibrate([25, 30, 25]);
+      }
+    }
+
+    const audio = new GlassAsmrAudio();
+
+    const BLADES = [
+      { id: 'diamond_katana', name: 'Olmos Katana', desc: 'Ingichka qora-kumush tig‘, o‘tkir kesim.', price: 0, color: 0xe2e8f0, accent: 0x38bdf8, metalness: 0.95, roughness: 0.12 },
+      { id: 'crystal_prism', name: 'Billur Tig‘', desc: 'Shaffof kristall tig‘, nur sindiradi.', price: 150, color: 0xbae6fd, accent: 0xf472b6, metalness: 0.25, roughness: 0.06 },
+      { id: 'obsidian_edge', name: 'Obsidian Tig‘', desc: 'Qora vulqon oynasi, sokin zarba.', price: 300, color: 0x1e293b, accent: 0x818cf8, metalness: 0.8, roughness: 0.15 },
+      { id: 'damascus_dagger', name: 'Damashq Xanjar', desc: 'Egri qirrali sharqona nozik tig‘.', price: 500, color: 0xcbd5e1, accent: 0x2dd4bf, metalness: 0.92, roughness: 0.18 },
+      { id: 'royal_gold', name: 'Qirollik Oltin', desc: '24K oltin qoplama, 1.25x olmos bonusi.', price: 800, color: 0xfbbf24, accent: 0xfef08a, metalness: 0.96, roughness: 0.14, bonusMult: 1.25 }
+    ];
+
+    const SURFACES = [
+      { id: 'midnight_slate', name: 'Tungi Shifer', desc: 'To‘q kulrang silliq tosh.', price: 0, baseHex: '#151b29', veinHex: '#253047', roughness: 0.45 },
+      { id: 'snow_marble', name: 'Oq Marmar', desc: 'Yorqin oq marmar, tiniq aks.', price: 180, baseHex: '#e6ebf5', veinHex: '#94a3b8', roughness: 0.25 },
+      { id: 'emerald_glass', name: 'Zumrad Oyna', desc: 'Yashil shisha stol, chuqur nur.', price: 360, baseHex: '#0b2e28', veinHex: '#34d399', roughness: 0.12 },
+      { id: 'velvet_plum', name: 'Binafsha Baxmal', desc: 'Bayramona to‘q binafsha sirt.', price: 600, baseHex: '#231138', veinHex: '#c084fc', roughness: 0.55 }
+    ];
+
+    const GLASS_ITEMS = [
+      { id: 'ruby_bauble', name: 'Yoqut Yangi Yil Shari', shape: 'bauble', color: 0xff1e56, trim: 0xfbbf24, pattern: 'star', freq: 1180, isOrnament: true, reward: 25 },
+      { id: 'emerald_bauble', name: 'Zumrad Qor Shari', shape: 'bauble', color: 0x00e676, trim: 0xfef08a, pattern: 'snow', freq: 1360, isOrnament: true, reward: 30 },
+      { id: 'gold_star_bauble', name: 'Oltin Yulduzli Shar', shape: 'bauble', color: 0xffab00, trim: 0xfffbeb, pattern: 'star', freq: 1520, isOrnament: true, reward: 35 },
+      { id: 'ice_frost_bauble', name: 'Muzli Qor Sharchasi', shape: 'bauble', color: 0x00e5ff, trim: 0xe0f2fe, pattern: 'snow', freq: 1680, isOrnament: true, reward: 30 },
+      { id: 'crimson_festive_bauble', name: 'Bayram Yoqut Sharchasi', shape: 'bauble', color: 0xe11d48, trim: 0xfde047, pattern: 'stripe', freq: 1240, isOrnament: true, reward: 35 },
+      { id: 'clear_crystal_sphere', name: 'Tiniq Billur Shar', shape: 'sphere', color: 0xe0f7fa, trim: 0xffffff, pattern: 'none', freq: 1760, isOrnament: false, reward: 25 },
+      { id: 'sapphire_flagon', name: 'Safir Shisha Ko‘za', shape: 'bottle', color: 0x2979ff, trim: 0x93c5fd, pattern: 'none', freq: 1120, isOrnament: false, reward: 30 },
+      { id: 'amethyst_prism', name: 'Ametist Kristall', shape: 'prism', color: 0xd500f9, trim: 0xf5d0fe, pattern: 'none', freq: 1440, isOrnament: false, reward: 35 },
+      { id: 'rose_quartz_flagon', name: 'Pushti Kvars Shisha', shape: 'bottle', color: 0xff4081, trim: 0xfbcfe8, pattern: 'none', freq: 1320, isOrnament: false, reward: 30 },
+      { id: 'cyan_prism', name: 'Feruza Billur Prisma', shape: 'prism', color: 0x1de9b6, trim: 0x99f6e4, pattern: 'none', freq: 1580, isOrnament: false, reward: 35 }
+    ];
+
+    const STAGES = [
+      { title: '1-Bosqich: Bayram Sharchalari', target: 5, items: ['ruby_bauble', 'emerald_bauble', 'gold_star_bauble'], obstacles: false },
+      { title: '2-Bosqich: Qishki Kristallar', target: 6, items: ['ice_frost_bauble', 'clear_crystal_sphere', 'emerald_bauble'], obstacles: true },
+      { title: '3-Bosqich: Safir va Ametist', target: 7, items: ['sapphire_flagon', 'amethyst_prism', 'ruby_bauble'], obstacles: true },
+      { title: '4-Bosqich: Pushti Kvars & Feruza', target: 8, items: ['rose_quartz_flagon', 'cyan_prism', 'gold_star_bauble'], obstacles: true },
+      { title: '5-Bosqich: Qirollik Bayram Kecha', target: 9, items: ['crimson_festive_bauble', 'gold_star_bauble', 'clear_crystal_sphere', 'amethyst_prism'], obstacles: true },
+      { title: '6-Bosqich: Muzli Simfoniya', target: 10, items: ['ice_frost_bauble', 'cyan_prism', 'sapphire_flagon', 'emerald_bauble'], obstacles: true },
+      { title: '7-Bosqich: Yoqut va Zumrad', target: 11, items: ['ruby_bauble', 'emerald_bauble', 'crimson_festive_bauble', 'rose_quartz_flagon'], obstacles: true },
+      { title: '8-Bosqich: Billur Labirint', target: 12, items: ['clear_crystal_sphere', 'amethyst_prism', 'cyan_prism', 'ice_frost_bauble'], obstacles: true },
+      { title: '9-Bosqich: Tilla Sharchalar', target: 13, items: ['gold_star_bauble', 'crimson_festive_bauble', 'ruby_bauble', 'sapphire_flagon'], obstacles: true },
+      { title: '10-Bosqich: Yakuniy Billur Usta', target: 15, items: GLASS_ITEMS.map(x => x.id), obstacles: true }
+    ];
+
+    const STORAGE_KEY = 'billur_asmr_3d_v1';
+    const defaultState = {
+      coins: 120,
+      stageIndex: 0,
+      stageProgress: 0,
+      ownedBlades: ['diamond_katana'],
+      equippedBlade: 'diamond_katana',
+      ownedSurfaces: ['midnight_slate'],
+      equippedSurface: 'midnight_slate',
+      zenMode: false,
+      zenItemId: 'ruby_bauble',
+      soundOn: true,
+      slicedCountTotal: 0
+    };
+
+    let state = loadState();
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultState };
+        return { ...defaultState, ...JSON.parse(raw) };
+      } catch {
+        return { ...defaultState };
+      }
+    }
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 1450);
+    }
+
+    const canvas = document.getElementById('game-canvas');
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x07090f, 0.045);
+
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 60);
+    camera.position.set(0, 7.2, 6.4);
+    camera.lookAt(0, 0.4, 0);
+
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    const envTex = createStudioEnvTexture();
+    const envRT = pmremGenerator.fromEquirectangular(envTex);
+    scene.environment = envRT.texture;
+    envTex.dispose();
+
+    function createStudioEnvTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 128;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 0, 128);
+      grad.addColorStop(0, '#1e293b');
+      grad.addColorStop(0.5, '#0f172a');
+      grad.addColorStop(1, '#05070d');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 256, 128);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.fillRect(28, 16, 65, 14);
+      ctx.fillStyle = 'rgba(125, 211, 252, 0.75)';
+      ctx.fillRect(145, 22, 75, 12);
+      ctx.fillStyle = 'rgba(253, 224, 71, 0.55)';
+      ctx.fillRect(85, 58, 50, 8);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.mapping = THREE.EquirectangularReflectionMapping;
+      return tex;
+    }
+
+    const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x090d16, 0.9);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.3);
+    keyLight.position.set(4.5, 9.5, 4.0);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 24;
+    const d = 5.5;
+    keyLight.shadow.camera.left = -d;
+    keyLight.shadow.camera.right = d;
+    keyLight.shadow.camera.top = d;
+    keyLight.shadow.camera.bottom = -d;
+    keyLight.shadow.bias = -0.0004;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.PointLight(0x38bdf8, 2.4, 14);
+    rimLight.position.set(-4.0, 3.8, -2.5);
+    scene.add(rimLight);
+
+    const warmRim = new THREE.PointLight(0xfbbf24, 1.8, 12);
+    warmRim.position.set(3.8, 3.2, -2.0);
+    scene.add(warmRim);
+
+    const surfaceCanvas = document.createElement('canvas');
+    surfaceCanvas.width = 1024;
+    surfaceCanvas.height = 1024;
+    const surfaceCtx = surfaceCanvas.getContext('2d');
+    const surfaceTex = new THREE.CanvasTexture(surfaceCanvas);
+    surfaceTex.colorSpace = THREE.SRGBColorSpace;
+
+    const surfaceMat = new THREE.MeshStandardMaterial({
+      map: surfaceTex,
+      roughness: 0.35,
+      metalness: 0.12
+    });
+
+    const boardMesh = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.36, 5.2), surfaceMat);
+    boardMesh.position.set(0, -0.18, 0);
+    boardMesh.receiveShadow = true;
+    scene.add(boardMesh);
+
+    function rebuildSurfaceTexture(surfDef) {
+      surfaceMat.roughness = surfDef.roughness;
+      surfaceCtx.fillStyle = surfDef.baseHex;
+      surfaceCtx.fillRect(0, 0, 1024, 1024);
+
+      surfaceCtx.strokeStyle = surfDef.veinHex;
+      surfaceCtx.globalAlpha = 0.16;
+      for (let i = 0; i < 42; i++) {
+        surfaceCtx.lineWidth = 1 + (i % 3);
+        surfaceCtx.beginPath();
+        let y = (i / 42) * 1024;
+        surfaceCtx.moveTo(0, y);
+        for (let x = 0; x <= 1024; x += 64) {
+          const wave = Math.sin(x * 0.008 + i) * 18;
+          surfaceCtx.lineTo(x, y + wave);
+        }
+        surfaceCtx.stroke();
+      }
+      surfaceCtx.globalAlpha = 1.0;
+      surfaceTex.needsUpdate = true;
+    }
+
+    function drawScuffMark(worldX, worldZ) {
+      const u = ((worldX + 3.6) / 7.2) * 1024;
+      const v = ((worldZ + 2.6) / 5.2) * 1024;
+      surfaceCtx.save();
+      surfaceCtx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      surfaceCtx.lineWidth = 2.2;
+      surfaceCtx.beginPath();
+      surfaceCtx.moveTo(u - 12, v - 6);
+      surfaceCtx.lineTo(u + 12, v + 6);
+      surfaceCtx.stroke();
+      surfaceCtx.restore();
+      surfaceTex.needsUpdate = true;
+    }
+
+    function createOrnamentTexture(baseHex, trimHex, pattern) {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, 512, 512);
+
+      ctx.strokeStyle = trimHex;
+      ctx.fillStyle = trimHex;
+
+      if (pattern === 'star') {
+        for (let row = 0; row < 3; row++) {
+          for (let col = 0; col < 4; col++) {
+            drawStar(ctx, 64 + col * 128, 96 + row * 140, 5, 24, 10);
+          }
+        }
+      } else if (pattern === 'snow') {
+        ctx.lineWidth = 3;
+        for (let row = 0; row < 3; row++) {
+          for (let col = 0; col < 4; col++) {
+            const cx = 64 + col * 128;
+            const cy = 96 + row * 140;
+            for (let a = 0; a < 6; a++) {
+              const ang = (a * Math.PI) / 3;
+              ctx.beginPath();
+              ctx.moveTo(cx, cy);
+              ctx.lineTo(cx + Math.cos(ang) * 22, cy + Math.sin(ang) * 22);
+              ctx.stroke();
+            }
+          }
+        }
+      } else if (pattern === 'stripe') {
+        ctx.lineWidth = 10;
+        for (let y = 40; y < 500; y += 64) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(512, y);
+          ctx.stroke();
+        }
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function drawStar(ctx, cx, cy, spikes, outerR, innerR) {
+      let rot = (Math.PI / 2) * 3;
+      const step = Math.PI / spikes;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerR);
+      for (let i = 0; i < spikes; i++) {
+        ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+        rot += step;
+        ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+        rot += step;
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    const bladeGroup = new THREE.Group();
+    scene.add(bladeGroup);
+
+    const bladeMetalMat = new THREE.MeshStandardMaterial({
+      color: 0xe2e8f0,
+      metalness: 0.95,
+      roughness: 0.12
+    });
+    const bladeEdgeGlowMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.75
+    });
+    const hiltMat = new THREE.MeshStandardMaterial({
+      color: 0x111827,
+      roughness: 0.5,
+      metalness: 0.2
+    });
+
+    const bladeGeo = new THREE.BoxGeometry(0.045, 0.52, 2.35);
+    const bladeMesh = new THREE.Mesh(bladeGeo, bladeMetalMat);
+    bladeMesh.position.set(0, 0.26, 0);
+    bladeMesh.castShadow = true;
+    bladeGroup.add(bladeMesh);
+
+    const edgeStrip = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.035, 2.32), bladeEdgeGlowMat);
+    edgeStrip.position.set(0, 0.018, 0);
+    bladeGroup.add(edgeStrip);
+
+    const hiltMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 0.85, 16), hiltMat);
+    hiltMesh.rotation.x = Math.PI / 2;
+    hiltMesh.position.set(0, 0.42, -1.55);
+    hiltMesh.castShadow = true;
+    bladeGroup.add(hiltMesh);
+
+    function applyBladeVisual(bladeDef) {
+      bladeMetalMat.color.setHex(bladeDef.color);
+      bladeMetalMat.metalness = bladeDef.metalness;
+      bladeMetalMat.roughness = bladeDef.roughness;
+      bladeEdgeGlowMat.color.setHex(bladeDef.accent);
+    }
+
+    let activeTarget = null;
+    let obstacleRing = null;
+
+    function buildGlassObject(itemDef) {
+      const group = new THREE.Group();
+      const patTex = createOrnamentTexture(
+        '#' + itemDef.color.toString(16).padStart(6, '0'),
+        '#' + itemDef.trim.toString(16).padStart(6, '0'),
+        itemDef.pattern
+      );
+
+      const glassMat = new THREE.MeshPhysicalMaterial({
+        color: 0xffffff,
+        map: itemDef.pattern !== 'none' ? patTex : null,
+        emissive: itemDef.color,
+        emissiveIntensity: 0.14,
+        roughness: 0.08,
+        metalness: 0.05,
+        transmission: itemDef.pattern === 'none' ? 0.65 : 0.22,
+        transparent: true,
+        opacity: 0.94,
+        ior: 1.52,
+        reflectivity: 0.95
+      });
+
+      let bodyMesh;
+      if (itemDef.shape === 'bauble' || itemDef.shape === 'sphere') {
+        bodyMesh = new THREE.Mesh(new THREE.SphereGeometry(0.72, 40, 40), glassMat);
+        bodyMesh.position.y = 0.72;
+      } else if (itemDef.shape === 'bottle') {
+        bodyMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.66, 1.45, 32), glassMat);
+        bodyMesh.position.y = 0.725;
+      } else {
+        bodyMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.82, 0), glassMat);
+        bodyMesh.scale.set(0.95, 1.18, 0.95);
+        bodyMesh.position.y = 0.85;
+      }
+      bodyMesh.castShadow = true;
+      group.add(bodyMesh);
+
+      if (itemDef.isOrnament) {
+        const capMat = new THREE.MeshStandardMaterial({
+          color: itemDef.trim,
+          metalness: 0.9,
+          roughness: 0.2
+        });
+        const topY = itemDef.shape === 'bauble' ? 1.46 : 1.52;
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.16, 20), capMat);
+        cap.position.y = topY;
+        group.add(cap);
+
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.024, 12, 24), capMat);
+        ring.position.y = topY + 0.12;
+        group.add(ring);
+      }
+
+      group.position.set(0, 0, 0);
+      group.userData = { def: itemDef, sliced: false };
+      return group;
+    }
+
+    function spawnNextTarget() {
+      if (activeTarget) {
+        scene.remove(activeTarget);
+        activeTarget = null;
+      }
+      if (obstacleRing) {
+        scene.remove(obstacleRing);
+        obstacleRing = null;
+      }
+
+      let def;
+      if (state.zenMode) {
+        def = GLASS_ITEMS.find(g => g.id === state.zenItemId) || GLASS_ITEMS[0];
+      } else {
+        const stage = STAGES[state.stageIndex] || STAGES[0];
+        const chosenId = stage.items[Math.floor(Math.random() * stage.items.length)];
+        def = GLASS_ITEMS.find(g => g.id === chosenId) || GLASS_ITEMS[0];
+
+        if (stage.obstacles && Math.random() < 0.45) {
+          const obsMat = new THREE.MeshStandardMaterial({
+            color: 0xf43f5e,
+            emissive: 0x881337,
+            emissiveIntensity: 0.35,
+            metalness: 0.85,
+            roughness: 0.25
+          });
+          obstacleRing = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.08, 16, 36), obsMat);
+          obstacleRing.rotation.y = Math.PI / 2;
+          obstacleRing.position.set(-1.35, 0.95, 0);
+          obstacleRing.castShadow = true;
+          scene.add(obstacleRing);
+        }
+      }
+
+      activeTarget = buildGlassObject(def);
+      activeTarget.position.x = 1.65;
+      scene.add(activeTarget);
+    }
+
+    const shards = [];
+
+    function spawnGlassShards(origin, colorHex, count = 18, isGolden = false) {
+      for (let i = 0; i < count; i++) {
+        const sGeo = new THREE.TetrahedronGeometry(0.11 + Math.random() * 0.12, 0);
+        const sMat = new THREE.MeshPhysicalMaterial({
+          color: isGolden ? 0xfde047 : colorHex,
+          emissive: isGolden ? 0xf59e0b : colorHex,
+          emissiveIntensity: 0.25,
+          roughness: 0.1,
+          metalness: 0.3,
+          transparent: true,
+          opacity: 0.95
+        });
+        const mesh = new THREE.Mesh(sGeo, sMat);
+        mesh.position.copy(origin);
+        mesh.position.y += 0.4 + Math.random() * 0.8;
+        mesh.castShadow = true;
+
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1.8 + Math.random() * 4.2;
+        const vel = new THREE.Vector3(
+          Math.cos(angle) * speed,
+          2.2 + Math.random() * 3.8,
+          Math.sin(angle) * speed
+        );
+        const rotVel = new THREE.Vector3(
+          (Math.random() - 0.5) * 14,
+          (Math.random() - 0.5) * 14,
+          (Math.random() - 0.5) * 14
+        );
+
+        scene.add(mesh);
+        shards.push({ mesh, vel, rotVel, life: 1.35, clinked: false });
+      }
+    }
+
+    function updateShards(dt) {
+      for (let i = shards.length - 1; i >= 0; i--) {
+        const s = shards[i];
+        s.life -= dt;
+        s.vel.y -= 13.5 * dt;
+        s.mesh.position.addScaledVector(s.vel, dt);
+        s.mesh.rotation.x += s.rotVel.x * dt;
+        s.mesh.rotation.y += s.rotVel.y * dt;
+        s.mesh.rotation.z += s.rotVel.z * dt;
+
+        if (s.mesh.position.y <= 0.08) {
+          s.mesh.position.y = 0.08;
+          s.vel.y = Math.abs(s.vel.y) * 0.38;
+          s.vel.x *= 0.72;
+          s.vel.z *= 0.72;
+          if (!s.clinked && Math.abs(s.vel.y) > 0.6) {
+            s.clinked = true;
+            audio.playShardClink(s.mesh.position.x / 3.5);
+          }
+        }
+
+        if (s.life <= 0) {
+          scene.remove(s.mesh);
+          s.mesh.geometry.dispose();
+          s.mesh.material.dispose();
+          shards.splice(i, 1);
+        }
+      }
+    }
+
+    let pointerDown = false;
+    let pointerX = 0;
+    let pointerY = 0;
+    let slashCooldown = 0;
+    let rhythmCombo = 0;
+    let rhythmTimer = 0;
+
+    function screenToBoard(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = -((clientY - rect.top) / rect.height) * 2 + 1;
+      return {
+        x: Math.max(-3.1, Math.min(3.1, nx * 3.4)),
+        z: Math.max(-2.1, Math.min(2.1, -ny * 2.3))
+      };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      audio.init();
+      pointerDown = true;
+      pointerX = e.clientX;
+      pointerY = e.clientY;
+      const pos = screenToBoard(e.clientX, e.clientY);
+      bladeGroup.position.x = pos.x;
+      bladeGroup.position.z = pos.z;
+      triggerSlash();
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!pointerDown) return;
+      const dx = e.clientX - pointerX;
+      const dy = e.clientY - pointerY;
+      pointerX = e.clientX;
+      pointerY = e.clientY;
+
+      const pos = screenToBoard(e.clientX, e.clientY);
+      bladeGroup.position.x = pos.x;
+      bladeGroup.position.z = pos.z;
+
+      const speed = Math.min(1, Math.hypot(dx, dy) / 28);
+      audio.playScrape(speed, pos.x / 3.2);
+      drawScuffMark(pos.x, pos.z);
+
+      if (speed > 0.25 && slashCooldown <= 0) {
+        triggerSlash();
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      pointerDown = false;
+    });
+
+    function triggerSlash() {
+      slashCooldown = 0.14;
+      bladeGroup.rotation.z = -0.52;
+      bladeGroup.position.y = -0.06;
+
+      if (obstacleRing && Math.abs(bladeGroup.position.x - obstacleRing.position.x) < 0.72) {
+        audio.playObstacleClang();
+        rhythmCombo = 0;
+        rhythmTimer = 0;
+        updateRhythmUI();
+        showToast('⚠️ Po‘lat halqa! Xavfsiz vaqtni kuting');
+        return;
+      }
+
+      if (activeTarget && !activeTarget.userData.sliced) {
+        const distX = Math.abs(bladeGroup.position.x - activeTarget.position.x);
+        if (distX < 0.92) {
+          activeTarget.userData.sliced = true;
+          const def = activeTarget.userData.def;
+          const bladeDef = BLADES.find(b => b.id === state.equippedBlade) || BLADES[0];
+
+          rhythmCombo++;
+          rhythmTimer = 3.2;
+          const isRhythm = rhythmCombo >= 3;
+          updateRhythmUI();
+
+          const mult = (bladeDef.bonusMult || 1) * (isRhythm ? 2 : 1);
+          const earned = Math.round(def.reward * mult);
+          state.coins += earned;
+          state.slicedCountTotal++;
+
+          audio.playGlassShatter(def.freq, def.isOrnament, activeTarget.position.x / 3.2);
+          spawnGlassShards(activeTarget.position, def.color, def.isOrnament ? 24 : 18, isRhythm);
+
+          scene.remove(activeTarget);
+          activeTarget = null;
+
+          showToast(isRhythm ? `✨ OLTIN RITM +${earned} 💎` : `💎 +${earned} (${def.name})`);
+
+          if (!state.zenMode) {
+            state.stageProgress++;
+            const stage = STAGES[state.stageIndex] || STAGES[0];
+            if (state.stageProgress >= stage.target) {
+              setTimeout(() => completeStage(), 480);
+            } else {
+              setTimeout(() => spawnNextTarget(), 380);
+            }
+          } else {
+            setTimeout(() => spawnNextTarget(), 420);
+          }
+
+          saveState();
+          refreshHUD();
+        }
+      }
+    }
+
+    function updateRhythmUI() {
+      const pill = document.getElementById('rhythm-pill');
+      pill.style.display = rhythmCombo >= 3 ? 'inline-flex' : 'none';
+    }
+
+    function completeStage() {
+      const completedNum = state.stageIndex + 1;
+      const bonus = 50 + completedNum * 15;
+      state.coins += bonus;
+      saveState();
+      refreshHUD();
+
+      document.getElementById('stage-complete-title').textContent = `🎄 ${completedNum}-Bosqich Yakunlandi!`;
+      document.getElementById('stage-complete-sub').textContent = `Tabriklaymiz! +${bonus} 💎 qo‘shimcha mukofot oldingiz.`;
+      document.getElementById('stage-modal').classList.add('open');
+    }
+
+    document.getElementById('btn-next-stage').addEventListener('click', () => {
+      document.getElementById('stage-modal').classList.remove('open');
+      const nextIdx = (state.stageIndex + 1) % STAGES.length;
+      state.stageIndex = nextIdx;
+      state.stageProgress = 0;
+      saveState();
+      refreshHUD();
+
+      const afterAd = () => {
+        spawnNextTarget();
+      };
+
+      if ((nextIdx + 1) % 2 === 0) {
+        window.AdBridge.showInterstitial(afterAd);
+      } else {
+        afterAd();
+      }
+    });
+
+    function refreshHUD() {
+      document.getElementById('coins-val').textContent = state.coins;
+      document.getElementById('btn-sound').textContent = state.soundOn ? '🔊' : '🔇';
+
+      const stage = STAGES[state.stageIndex] || STAGES[0];
+      const modePill = document.getElementById('mode-pill');
+      const progWrap = document.getElementById('progress-wrap');
+
+      if (state.zenMode) {
+        modePill.textContent = '🔮 Zen Rejim';
+        progWrap.style.display = 'none';
+      } else {
+        modePill.innerHTML = `🎄 Bosqich <span id="stage-num">${state.stageIndex + 1}</span>/${STAGES.length}`;
+        progWrap.style.display = 'block';
+        document.getElementById('stage-label').textContent = `${stage.title} (${state.stageProgress}/${stage.target})`;
+        const pct = Math.min(100, Math.round((state.stageProgress / stage.target) * 100));
+        document.getElementById('bar-fill').style.width = pct + '%';
+      }
+    }
+
+    function renderShop() {
+      const bladesGrid = document.getElementById('blades-grid');
+      bladesGrid.innerHTML = '';
+      BLADES.forEach(b => {
+        const owned = state.ownedBlades.includes(b.id);
+        const equipped = state.equippedBlade === b.id;
+        const card = document.createElement('div');
+        card.className = 'item-card' + (equipped ? ' equipped' : '');
+        card.innerHTML = `
+          <div>
+            <div class="item-name">${b.name}</div>
+            <div class="item-desc">${b.desc}</div>
+          </div>
+        `;
+        const btn = document.createElement('button');
+        btn.className = 'btn-action' + (equipped ? ' equipped' : (!owned ? ' gold' : ''));
+        if (equipped) {
+          btn.textContent = 'Tanlangan ✓';
+        } else if (owned) {
+          btn.textContent = 'Tanlash';
+          btn.onclick = () => {
+            state.equippedBlade = b.id;
+            applyBladeVisual(b);
+            saveState();
+            renderShop();
+            showToast(`🗡️ ${b.name} tanlandi`);
+          };
+        } else {
+          btn.textContent = `💎 ${b.price}`;
+          btn.onclick = () => {
+            if (state.coins < b.price) {
+              showToast('💎 Olmos yetarli emas!');
+              return;
+            }
+            state.coins -= b.price;
+            state.ownedBlades.push(b.id);
+            state.equippedBlade = b.id;
+            applyBladeVisual(b);
+            saveState();
+            refreshHUD();
+            renderShop();
+            showToast(`🎉 ${b.name} ochildi!`);
+          };
+        }
+        card.appendChild(btn);
+        bladesGrid.appendChild(card);
+      });
+
+      const surfGrid = document.getElementById('surfaces-grid');
+      surfGrid.innerHTML = '';
+      SURFACES.forEach(s => {
+        const owned = state.ownedSurfaces.includes(s.id);
+        const equipped = state.equippedSurface === s.id;
+        const card = document.createElement('div');
+        card.className = 'item-card' + (equipped ? ' equipped' : '');
+        card.innerHTML = `
+          <div>
+            <div class="item-name">${s.name}</div>
+            <div class="item-desc">${s.desc}</div>
+          </div>
+        `;
+        const btn = document.createElement('button');
+        btn.className = 'btn-action' + (equipped ? ' equipped' : (!owned ? ' gold' : ''));
+        if (equipped) {
+          btn.textContent = 'Tanlangan ✓';
+        } else if (owned) {
+          btn.textContent = 'Tanlash';
+          btn.onclick = () => {
+            state.equippedSurface = s.id;
+            rebuildSurfaceTexture(s);
+            saveState();
+            renderShop();
+            showToast(`🪨 ${s.name} tanlandi`);
+          };
+        } else {
+          btn.textContent = `💎 ${s.price}`;
+          btn.onclick = () => {
+            if (state.coins < s.price) {
+              showToast('💎 Olmos yetarli emas!');
+              return;
+            }
+            state.coins -= s.price;
+            state.ownedSurfaces.push(s.id);
+            state.equippedSurface = s.id;
+            rebuildSurfaceTexture(s);
+            saveState();
+            refreshHUD();
+            renderShop();
+            showToast(`✨ ${s.name} ochildi!`);
+          };
+        }
+        card.appendChild(btn);
+        surfGrid.appendChild(card);
+      });
+    }
+
+    function renderZenModal() {
+      const toggleBtn = document.getElementById('zen-toggle-btn');
+      toggleBtn.textContent = state.zenMode ? 'Zen Rejim: Yoqiq ✓' : 'Zen Rejim: O‘chiq';
+      toggleBtn.classList.toggle('active', state.zenMode);
+
+      const list = document.getElementById('zen-items-list');
+      list.innerHTML = '';
+      GLASS_ITEMS.forEach(item => {
+        const chip = document.createElement('button');
+        chip.className = 'zen-chip' + (state.zenItemId === item.id ? ' active' : '');
+        chip.textContent = item.name;
+        chip.onclick = () => {
+          state.zenItemId = item.id;
+          state.zenMode = true;
+          saveState();
+          refreshHUD();
+          renderZenModal();
+          spawnNextTarget();
+        };
+        list.appendChild(chip);
+      });
+    }
+
+    document.getElementById('btn-shop').addEventListener('click', () => {
+      renderShop();
+      document.getElementById('shop-modal').classList.add('open');
+    });
+
+    document.getElementById('btn-zen').addEventListener('click', () => {
+      renderZenModal();
+      document.getElementById('zen-modal').classList.add('open');
+    });
+
+    document.getElementById('zen-toggle-btn').addEventListener('click', () => {
+      state.zenMode = !state.zenMode;
+      saveState();
+      refreshHUD();
+      renderZenModal();
+      spawnNextTarget();
+    });
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-close');
+        document.getElementById(targetId).classList.remove('open');
+      });
+    });
+
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      audio.init();
+      state.soundOn = !state.soundOn;
+      audio.setEnabled(state.soundOn);
+      saveState();
+      refreshHUD();
+    });
+
+    document.getElementById('btn-next-item').addEventListener('click', () => {
+      audio.init();
+      spawnNextTarget();
+      showToast('🔄 Yangi billur shakl');
+    });
+
+    document.getElementById('btn-reward-coins').addEventListener('click', () => {
+      audio.init();
+      window.AdBridge.showRewarded('+120 💎 Mukofot', () => {
+        state.coins += 120;
+        saveState();
+        refreshHUD();
+        showToast('🎁 +120 💎 qo‘shildi!');
+      });
+    });
+
+    function handleResize() {
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(1, rect.width);
+      const h = Math.max(1, rect.height);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+
+    window.addEventListener('resize', handleResize);
+    handleResize();
+
+    const initBlade = BLADES.find(b => b.id === state.equippedBlade) || BLADES[0];
+    const initSurf = SURFACES.find(s => s.id === state.equippedSurface) || SURFACES[0];
+    applyBladeVisual(initBlade);
+    rebuildSurfaceTexture(initSurf);
+    audio.setEnabled(state.soundOn);
+    refreshHUD();
+    spawnNextTarget();
+    window.AdBridge.showBanner();
+
+    let prevTime = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - prevTime) / 1000);
+      prevTime = now;
+
+      if (slashCooldown > 0) slashCooldown -= dt;
+
+      if (rhythmTimer > 0) {
+        rhythmTimer -= dt;
+        if (rhythmTimer <= 0) {
+          rhythmCombo = 0;
+          updateRhythmUI();
+        }
+      }
+
+      bladeGroup.rotation.z += (0 - bladeGroup.rotation.z) * Math.min(1, dt * 16);
+      bladeGroup.position.y += (0 - bladeGroup.position.y) * Math.min(1, dt * 16);
+
+      if (activeTarget) {
+        activeTarget.rotation.y += dt * 0.65;
+        activeTarget.position.y = Math.sin(now * 0.0025) * 0.04;
+      }
+
+      if (obstacleRing) {
+        obstacleRing.position.z = Math.sin(now * 0.002) * 1.45;
+        obstacleRing.rotation.x += dt * 1.4;
+      }
+
+      updateShards(dt);
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
